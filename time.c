@@ -15,19 +15,22 @@ int main(int argc, char ** argv)
         fprintf(stderr, "Too few argument!\n");
         exit(1);
     }
+    //Guard 
+#ifndef __linux__
+    fprintf(stderr, "This program only runs on linux.\n");
+    exit(1);
+#endif
 
-    // ignore myself.
+    // ignore program arg.
     argc--;
     argv++; 
 
     // construct the command.
     char * cmd = (char*) malloc(sizeof(char) * 512);
     for(int argid = 0; argid < argc; argid++)
-    {
         strcat(cmd, argv[argid]); 
-    }
     strcat(cmd, " > /dev/null 2>&1"); // only work on Linux.
-    // TODO: add a safety gate to stop windows/ ?macos
+    
 
     clock_t start_t = clock();
     if(start_t == (clock_t)-1)
@@ -37,9 +40,7 @@ int main(int argc, char ** argv)
     }
     int i = ROUND;
     while(i--) // do a command multiple times for better accurracy.
-    {
         system(cmd);
-    }
     clock_t end_t = clock();
     if(end_t == (clock_t)-1)
     {
