@@ -32,29 +32,32 @@ int main(int argc, char ** argv)
 
     // construct the command.
     char * cmd = (char*) malloc(sizeof(char) * 512);
+    if(cmd == NULL) perror("malloc() failed");
     for(int argid = 0; argid < argc; argid++)
         strcat(cmd, argv[argid]); 
     strcat(cmd, " > /dev/null 2>&1"); // only work on Linux.
     
 
-    clock_t start_t = clock();
-    if(start_t == (clock_t)-1)
-    {
-        fprintf(stderr, "Time processor not available.\n");
-        exit(1);
-    }
+    struct timespec t1;
+    clock_gettime(CLOCK_MONOTONIC,&t1);
+    // if(start_t == (clock_t)-1)
+    // {
+    //     fprintf(stderr, "Time processor not available.\n");
+    //     exit(1);
+    // }
     int i = ROUND;
     while(i--) // do a command multiple times for better accurracy.
         system(cmd);
-    clock_t end_t = clock();
-    if(end_t == (clock_t)-1)
-    {
-        fprintf(stderr, "Time processor not available.\n");
-        exit(1);
-    }
+    struct timespec t2;
+    clock_gettime(CLOCK_MONOTONIC,&t2);
+    // if(end_t == (clock_t)-1)
+    // {
+    //     fprintf(stderr, "Time processor not available.\n");
+    //     exit(1);
+    // }
     free(cmd); // malloc(cmd)
 
-    double t_used = (end_t - start_t) * 1000.0 / CLOCKS_PER_SEC / ROUND;
+    double t_used = ( (t2.tv_sec - t1.tv_sec) * 1000.0 + (t2.tv_nsec - t1.tv_nsec) * 1.0 / 1e6 ) / ROUND;
 
     printf("%.2f ms used\n", t_used);
 
