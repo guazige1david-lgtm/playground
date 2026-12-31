@@ -15,7 +15,12 @@ int main(int argc, char ** argv)
         fprintf(stderr, "Too few argument!\n");
         exit(1);
     }
-    //Guard 
+    if(!system(NULL)) 
+    {
+        fprintf(stderr, "Command processor not found!\n");
+        return 1;
+    }
+    //Guard that stops other systems using the program and leads to error.
 #ifndef __linux__
     fprintf(stderr, "This program only runs on linux.\n");
     exit(1);
